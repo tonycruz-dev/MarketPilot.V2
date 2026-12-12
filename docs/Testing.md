@@ -5,7 +5,7 @@
 ```powershell
 dotnet restore .\MarketPilot.V2.sln
 dotnet build .\MarketPilot.V2.sln --configuration Release
-dotnet test .\MarketPilot.V2.sln --configuration Release
+dotnet test --solution .\MarketPilot.V2.sln --configuration Release
 Push-Location .\Client
 npm ci
 npm test -- --run

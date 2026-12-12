@@ -58,7 +58,7 @@ jobs:
           $sqlcmdExe = if ($sqlcmd.CommandType) { $sqlcmd.Source } else { $sqlcmd.FullName }
           & $localDbExe create projectModels -s
           if ($LASTEXITCODE -ne 0) { throw 'Could not start the CI-only LocalDB instance.' }
-          & $sqlcmdExe -S '(localdb)\projectModels' -E -b -i 'tools/ci/create-synthetic-history.sql'
+          & $sqlcmdExe -S '(localdb)\projectModels' -E -C -b -i 'tools/ci/create-synthetic-history.sql'
           if ($LASTEXITCODE -ne 0) { throw 'Could not create the isolated synthetic history fixture.' }
 
       - name: Restore .NET solution
@@ -68,7 +68,7 @@ jobs:
         run: dotnet build .\MarketPilot.V2.sln --configuration Release --no-restore
 
       - name: Run complete .NET test suite
-        run: dotnet test .\MarketPilot.V2.sln --configuration Release --no-build --logger "trx;LogFileName=dotnet-tests.trx" --results-directory .\TestResults\CI
+        run: dotnet test --solution .\MarketPilot.V2.sln --configuration Release --no-build
 
       - name: Install frontend dependencies
         working-directory: Client
@@ -82,10 +82,3 @@ jobs:
         working-directory: Client
         run: npm run build
 
-      - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ci-test-results
-          path: TestResults/CI/*.trx
-          if-no-files-found: ignore
