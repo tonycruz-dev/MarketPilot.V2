@@ -67,7 +67,7 @@ The old `src/MarketPilot.Web` folder remains locally for review and rollback. It
 
 ## Security review
 
-The new V2 target had no Git history. A source-and-document scan found no private-key blocks, credential assignments, bearer-token literals, or personal email-address literals in the current source candidate. The few generic password-pattern matches were UI labels and test-only placeholders, not usable credentials. API appsettings contains no broker, Copilot, database, or email secret values. The User Secrets store was not read during this work.
+The new V2 target had no Git history. A pattern-based source-and-document scan found no private-key blocks, credential assignments, bearer-token literals, or personal email-address literals in the current source candidate. The few generic password-pattern matches were UI labels and test-only placeholders, not usable credentials. API appsettings contains no broker, Copilot, database, or email secret values. The User Secrets store was not read during this work. Gitleaks is not installed in this environment, so run a dedicated secret scanner over the exact commit tree before remote publication.
 
 Original Phase 2–8A reports and local screenshots were preserved locally but not individually sanitized for publication; they are explicitly ignored. Private histories and financial data are not copied into the CI fixture. The earlier prototype and V1 Git history are outside the V2 publish set. No automated credential rotation was performed.
 
