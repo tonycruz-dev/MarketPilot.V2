@@ -4,8 +4,8 @@ This changelog records notable project milestones. Detailed historical phase not
 
 ## Unreleased — Phase 8A.4
 
-- Consolidating the current React application at `Client/` while preserving the original source directory.
-- Adding professional technical documentation, a synthetic-data CI fixture, and repository hygiene.
+- Copied the current React application to `Client/`, preserving the original source directory.
+- Added technical and portfolio documentation, a synthetic-data CI fixture, and repository hygiene.
 - No production, broker, database schema, or financial record changes.
 
 ## Phase 8A.3
