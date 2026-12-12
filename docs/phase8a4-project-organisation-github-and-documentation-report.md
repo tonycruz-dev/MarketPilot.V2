@@ -101,13 +101,13 @@ Mermaid diagrams distinguish the current API, React client, Identity/legacy/snap
 - NuGet transitive vulnerability audit: no vulnerable packages reported across six projects.
 - `npm audit --omit=dev`: 0 vulnerabilities.
 - Root PowerShell API and frontend startup scripts parse successfully. Frontend was restarted from `Client/` using the new root script.
-- API PID **405044** remains on `127.0.0.1:5196`; frontend PID **420040** is running Vite from `Client/` on `127.0.0.1:5175`. Exactly one listener per port.
+- API PID **405044** remains on `127.0.0.1:5196`; frontend PID **392644** is running Vite from `Client/` on `127.0.0.1:5175`. Exactly one listener per port.
 - Public client `/`, API `/health/live`, `/health/ready` and same-origin `/health/ready` through Vite returned HTTP 200. CSRF token endpoint returned HTTP 200. Anonymous protected AI and user-management endpoints returned HTTP 401.
 - Direct, read-only local snapshot query confirmed the worker completed its 23:00 UTC collection: OANDA and Alpaca runs were both `Partial` with eight data-quality warnings each. OANDA had eight accounts/eight positions; Alpaca had one Crypto Demo account/eight positions. The latest warning categories were OANDA `DataQuality` and Alpaca `ZeroCostBasis`; no values were copied into this report. The worker is running, but those observations must not be presented as complete provider portfolios.
 - Full tests included an existing authentication integration test that creates a uniquely named disposable LocalDB, applies its Identity migration there, and drops it in `finally`. A read-only post-test query found no leftover authentication test database; the existing target database Identity migration-history row count remains one. No migration was applied to the existing Development database by this organization task.
 - Existing database connection and historical data remained accessible through the running local API/data path. No production database was contacted and no financial records were changed.
 
-HTTP route checks verified the public shell and proxy/API health, not visual rendering of every page. TradingView widgets depend on the external vendor and were not visually inspected in a browser during this operation. Live Identity sign-in/MFA and Copilot conversation checks continue to require owner participation as recorded in [Phase 8A.3](phase8a3-final-authentication-verification-report.md).
+HTTP route checks verified the public shell and proxy/API health, not visual rendering of every page. The public TradingView widget JavaScript endpoints for advanced chart, ticker tape, events, and timeline returned HTTP 200; actual widget rendering was not visually inspected in a browser during this operation. Live Identity sign-in/MFA and Copilot conversation checks continue to require owner participation as recorded in the local-only Phase 8A.3 report archive.
 
 ## Outstanding approvals and work
 
