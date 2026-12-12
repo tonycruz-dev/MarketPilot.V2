@@ -31,7 +31,7 @@ The target directory had no Git history or remote. A separate V1 repository has 
 
 The additive plan is preserved in [the relocation plan](phase8a4-source-relocation-plan.md). `Client/` was created only after confirming the destination did not exist. Generated `node_modules`, `dist`, and test output were not copied. No source was deleted or overwritten. The current app and older prototype are distinct versions; the older prototype's package set and feature surface are not used by the running V2 application.
 
-The API and Identity Provisioner both retain UserSecretsId `marketpilot-v2-localhistory-20261209`. No secret values were read, copied, or printed. Local connection configuration is absent from tracked appsettings; server-side local configuration remains outside Git.
+The API and Identity Provisioner both retain UserSecretsId `marketpilot-v2-localhistory-20261209`; the provisioner project is configured to use the same store. No secret values were read, copied, or printed. Local connection configuration is absent from tracked appsettings; server-side local configuration remains outside Git. The API startup helper changes its working directory to the API project so Development configuration is loaded correctly. The provisioner was not run because it can create an administrator account; no account was created by this task.
 
 ## Final structure
 
@@ -88,7 +88,7 @@ Mermaid diagrams distinguish the current API, React client, Identity/legacy/snap
 
 ## CI workflow
 
-`.github/workflows/ci.yml` runs restore, Release build, the complete .NET test suite, frontend `npm ci`, all React tests, and the production frontend build. It uses a Windows Server 2022 hosted runner because integration tests use SQL Server LocalDB. The official runner image inventory lists the LocalDB runtime and SQL command-line utilities ([Windows runner image](https://github.com/actions/runner-images/blob/main/images/windows/Windows2022-Readme.md)).
+`.github/workflows/ci.yml` runs restore, Release build, the complete .NET test suite, frontend `npm ci`, all React tests, and the production frontend build. It uses a Windows Server 2022 hosted runner because integration tests use SQL Server LocalDB. The official runner image inventory lists the LocalDB runtime and SQL command-line utilities ([Windows runner image](https://github.com/actions/runner-images/blob/main/images/windows/Windows2022-Readme.md)). The workflow YAML parsed successfully locally; the GitHub-hosted workflow itself was not run because no owner-approved remote exists.
 
 `tools/ci/create-synthetic-history.sql` creates a named disposable fixture with deterministic synthetic rows and refuses to replace an existing DB. It is intended only for a fresh CI LocalDB instance. It was **not run** against the local Development database. CI disables scheduled collection, Copilot, and provider access and needs no broker, production, email, or paid AI credentials. Workflow execution remains unverified until an approved GitHub remote exists.
 
