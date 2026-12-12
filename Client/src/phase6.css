@@ -1,0 +1,144 @@
+/* Phase 6 finishing layer: the visual language follows the original V2 prototype. */
+.app {
+  --type-page: 28px;
+  --type-section: 20px;
+  --type-value: 26px;
+  --type-label: 14px;
+  --type-nav: 15px;
+  --type-body: 15px;
+  --type-table: 13px;
+  --type-chart: 13px;
+  --type-control: 14px;
+  --type-support: 12px;
+  font-size: var(--type-body);
+}
+.main { min-width: 0; }
+.content { width: 100%; max-width: none; padding: 30px clamp(18px, 2.2vw, 42px) 24px; }
+.nav-item { text-decoration: none; }
+.topbar { position: sticky; top: 0; z-index: 4; }
+.welcome { gap: 20px; }
+.welcome > div:first-child { min-width: 0; }
+.welcome h1 { line-height: 1.15; }
+.financial-card-grid.six { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.financial-chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.featured-history { margin: 12px 0; padding: 17px; }
+.featured-history > p { margin: 5px 0 12px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.crypto-position-layout { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(310px, .85fr); gap: 12px; align-items: stretch; margin: 12px 0; }
+.crypto-position-layout > .financial-chart-panel { margin: 12px 0; }
+.crypto-position-panel { margin: 12px 0; }
+.crypto-position-panel .table-wrap { max-height: 470px; }
+.crypto-position-panel table { min-width: 980px; }
+.allocation-mode { display: flex; gap: 5px; margin: 10px 0 2px; padding: 3px; width: fit-content; border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); }
+.allocation-mode button { padding: 7px 10px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); font-size: 10px; font-weight: 650; }
+.allocation-mode button.selected { background: var(--surface); color: var(--blue); box-shadow: 0 1px 4px #18283c1c; }
+.financial-chart-panel { overflow: hidden; }
+.financial-chart { min-height: 240px; }
+.analytics-provider-grid { align-items: start; }
+.analytics-provider-card { box-shadow: var(--shadow); }
+.analytics-metric { border-radius: 9px; }
+.financial-table-panel { overflow: hidden; }
+.data-heading { align-items: center; }
+.settings-panel { max-width: none; }
+.history-unlock, .preview-switch { white-space: nowrap; }
+.sync-dot.is-live { background: #25ad7b; box-shadow: 0 0 0 3px #25ad7b18; }
+.sync-dot.is-idle { background: #d69a37; box-shadow: 0 0 0 3px #d69a3718; }
+.sync-dot.is-checking { background: #8995a6; box-shadow: 0 0 0 3px #8995a618; }
+
+/* Shared readable type scale across the existing V2 components. */
+.welcome h1 { font-size: var(--type-page); letter-spacing: -.45px; }
+.welcome p, .panel-heading p, .analytics-provider-card header p, .data-heading p,
+.portfolio-analysis header p { font-size: var(--type-support); line-height: 1.55; }
+.nav-item { font-size: var(--type-nav); }
+.workspace b, .profile b, .sidebar-bottom b { font-size: 13px; }
+.workspace small, .profile small, .sidebar-bottom small { font-size: var(--type-support); }
+.crumb { font-size: var(--type-control); }
+.analytics-provider-card header h2, .data-heading h2, .portfolio-analysis header h2,
+.panel-heading h2, .financial-chart-panel .panel-heading h2 { font-size: var(--type-section); }
+.analytics-metric small { font-size: var(--type-label); }
+.analytics-metric > b { font-size: var(--type-value); line-height: 1.15; }
+.analytics-metric > span, .persisted-strip small, .persisted-strip span,
+.persisted-values small, .stat-note { font-size: var(--type-support); line-height: 1.4; }
+.analytics-toolbar + .analytics-provider-grid .analytics-metric > b { font-size: 19px; line-height: 1.2; letter-spacing: -.35px; white-space: nowrap; overflow-wrap: normal; }
+.persisted-strip b, .persisted-values b { font-size: var(--type-label); }
+.financial-table-panel table, .market-stats table { font-size: var(--type-table); }
+.financial-table-panel th, .market-stats th { font-size: var(--type-support); }
+.financial-table-panel td small, .market-stats td small { font-size: var(--type-support); }
+.financial-chart-panel .panel-heading p, .data-footnote, .chart-foot,
+.legacy-history-block > p, .dataset-separation, .compact-note { font-size: var(--type-support); line-height: 1.5; }
+.analytics-status { font-size: var(--type-support); }
+.analytics-toolbar button, .allocation-mode button, .range-switch button,
+.v2-history-controls .range-switch button, .provider-switch button,
+.real-toolbar button, .chart-action, .history-unlock, .preview-switch,
+.export, .date-picker, .v2-history-controls label { font-size: var(--type-control); }
+.real-toolbar legend { font-size: var(--type-support); }
+.data-quality-panel, .data-quality-panel b, .analytics-error, .loading-inline,
+.empty-state, .chart-loading, .chart-empty span { font-size: var(--type-support); line-height: 1.55; }
+.chart-empty b { font-size: var(--type-section); }
+.chart-foot { padding-top: 10px; }
+.history-limit-details { display: block; }
+.history-limit-details summary, .quality-details summary { cursor: pointer; font-weight: 700; }
+.history-limit-details[open], .quality-details[open] { display: grid; gap: 8px; }
+.quality-details { padding-top: 3px; }
+.reconciliation-rounding { color: inherit; }
+.reconciliation-material { color: #8f3e32; font-weight: 650; }
+.dark .reconciliation-material { color: #ffb5a8; }
+.reconciliation-panel { margin: 10px 0; }
+
+@media (min-width: 1600px) {
+  .content { padding-left: 46px; padding-right: 46px; }
+  .financial-card-grid.six { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1120px) {
+  .analytics-provider-grid { grid-template-columns: 1fr; }
+  .crypto-position-layout { grid-template-columns: minmax(0, 1.4fr) minmax(285px, .9fr); }
+  .financial-card-grid.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1121px) and (max-width: 1350px) {
+  .analytics-provider-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-105%); transition: transform .2s ease; box-shadow: 12px 0 35px #14203322; }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .mobile-menu { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  .scrim { display: block; position: fixed; inset: 0; z-index: 4; border: 0; background: #07101c66; }
+  .collapse { display: block; color: var(--muted); }
+  .topbar { padding: 0 20px; }
+  .crypto-position-layout { grid-template-columns: 1fr; }
+  .crypto-position-layout > .financial-chart-panel { margin: 0 0 12px; }
+  .crypto-position-panel .table-wrap { max-height: none; }
+}
+
+@media (max-width: 720px) {
+  .app { --type-page: 26px; --type-section: 18px; --type-value: 22px; --type-nav: 14px; --type-body: 14px; --type-table: 13px; --type-control: 13px; --type-support: 12px; }
+  .content { padding: 20px 13px 16px; }
+  .topbar { height: 58px; padding: 0 12px; gap: 9px; }
+  .top-actions { gap: 7px; }
+  .history-unlock { max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
+  .financial-card-grid.six { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .financial-chart-grid { grid-template-columns: 1fr; }
+  .analytics-provider-grid { grid-template-columns: 1fr; }
+  .data-heading { align-items: flex-start; }
+  .data-heading .analytics-status { white-space: normal; }
+  .crypto-position-panel { padding: 12px 10px; }
+  .analytics-toolbar { align-items: flex-start; }
+  .featured-history { padding: 13px 10px; }
+  .financial-chart { min-height: 225px; }
+}
+
+@media (max-width: 390px) {
+  .app { --type-page: 26px; --type-section: 18px; --type-value: 20px; --type-label: 13px; --type-nav: 14px; --type-body: 14px; --type-table: 13px; --type-control: 13px; --type-support: 12px; }
+  .content { padding-left: 10px; padding-right: 10px; }
+  .topbar { padding-left: 8px; padding-right: 8px; }
+  .crumb { min-width: 0; }
+  .top-actions { gap: 5px; }
+  .history-unlock { max-width: 90px; font-size: 9px; padding: 6px; }
+  .icon-button { flex: 0 0 30px; }
+  .analytics-metric { padding: 10px; }
+  .analytics-metric > b { font-size: var(--type-value); }
+  .financial-card-grid.six { gap: 7px; }
+  .quality-banner { flex-direction: column; }
+}

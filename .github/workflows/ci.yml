@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      DOTNET_ENVIRONMENT: Development
+      ConnectionStrings__MarketPilot: Server=(localdb)\projectModels;Database=MarketPilot_CI_Synthetic;Integrated Security=True;TrustServerCertificate=True;ApplicationIntent=ReadOnly
+      ConnectionStrings__MarketPilotIdentity: Server=(localdb)\projectModels;Database=MarketPilot_CI_Synthetic;Integrated Security=True;TrustServerCertificate=True
+      ConnectionStrings__MarketPilotSnapshots: Server=(localdb)\projectModels;Database=MarketPilot_CI_Synthetic;Integrated Security=True;TrustServerCertificate=True
+      Database__LegacySchema: synthetic_legacy
+      SnapshotCollection__Enabled: 'false'
+      Copilot__Enabled: 'false'
+      MarketData__Enabled: 'false'
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.101
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.4
+          cache: npm
+          cache-dependency-path: Client/package-lock.json
+
+      - name: Initialize isolated LocalDB fixture
+        shell: pwsh
+        run: |
+          $localDb = Get-Command SqlLocalDB.exe -ErrorAction SilentlyContinue
+          if (-not $localDb) {
+            $localDbPath = Get-ChildItem "$env:ProgramFiles\Microsoft SQL Server" -Filter SqlLocalDB.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($localDbPath) { $localDb = $localDbPath }
+          }
+          if (-not $localDb) { throw 'SQL Server LocalDB runtime is required on this Windows runner.' }
+          $sqlcmd = Get-Command sqlcmd.exe -ErrorAction SilentlyContinue
+          if (-not $sqlcmd) {
+            $sqlcmdPath = Get-ChildItem "$env:ProgramFiles\Microsoft SQL Server" -Filter sqlcmd.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($sqlcmdPath) { $sqlcmd = $sqlcmdPath }
+          }
+          if (-not $sqlcmd) { throw 'sqlcmd is required on this Windows runner.' }
+          $localDbExe = if ($localDb.CommandType) { $localDb.Source } else { $localDb.FullName }
+          $sqlcmdExe = if ($sqlcmd.CommandType) { $sqlcmd.Source } else { $sqlcmd.FullName }
+          & $localDbExe create projectModels -s
+          if ($LASTEXITCODE -ne 0) { throw 'Could not start the CI-only LocalDB instance.' }
+          & $sqlcmdExe -S '(localdb)\projectModels' -E -b -i 'tools/ci/create-synthetic-history.sql'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not create the isolated synthetic history fixture.' }
+
+      - name: Restore .NET solution
+        run: dotnet restore .\MarketPilot.V2.sln
+
+      - name: Build .NET solution (Release)
+        run: dotnet build .\MarketPilot.V2.sln --configuration Release --no-restore
+
+      - name: Run complete .NET test suite
+        run: dotnet test .\MarketPilot.V2.sln --configuration Release --no-build --logger "trx;LogFileName=dotnet-tests.trx" --results-directory .\TestResults\CI
+
+      - name: Install frontend dependencies
+        working-directory: Client
+        run: npm ci
+
+      - name: Run frontend tests
+        working-directory: Client
+        run: npm test -- --run
+
+      - name: Build frontend (production)
+        working-directory: Client
+        run: npm run build
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-test-results
+          path: TestResults/CI/*.trx
+          if-no-files-found: ignore

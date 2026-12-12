@@ -1,0 +1,3 @@
+using Microsoft.Extensions.Options;
+namespace MarketPilot.Api.AI;
+public static class CopilotUsageEndpoints { public static IEndpointRouteBuilder MapCopilotUsageEndpoints(this IEndpointRouteBuilder endpoints){endpoints.MapGet("/api/v2/ai/usage",(CopilotUsageLedger ledger,IOptionsMonitor<CopilotOptions> settings)=>Results.Ok(new{settings.CurrentValue.MaxConcurrentRequests,settings.CurrentValue.RequestTimeoutSeconds,settings.CurrentValue.MaxRequestsPerMinute,summary=ledger.Summary(),recent=ledger.Recent()})).RequireAuthorization("Administrator").WithName("GetCopilotUsageSummary");return endpoints;} }

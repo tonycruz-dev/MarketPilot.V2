@@ -1,0 +1,67 @@
+# .NET and IDE output
+**/bin/
+**/obj/
+**/.vs/
+**/.idea/
+**/.vscode/*
+!.vscode/extensions.json
+*.user
+*.suo
+*.slnLaunch.user
+*.cache
+TestResults/
+**/TestResults/
+.build-verification/
+artifacts/
+
+# Frontend dependencies and generated bundles
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/.vite/
+**/coverage/
+**/*.tsbuildinfo
+/package-lock.json
+/src/MarketPilot.Web/
+
+# Local configuration, secrets, certificates and Data Protection material
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/secrets.json
+**/secrets.*.json
+**/.env
+**/.env.*
+!**/.env.example
+**/*.local.json
+**/*.local.*
+**/*.pfx
+**/*.p12
+**/*.pem
+**/*.key
+**/DataProtectionKeys/
+
+# Databases, backups, logs, exports and temporary outputs
+*.mdf
+*.ldf
+*.ndf
+*.bak
+*.trn
+*.log
+**/logs/
+**/local-data/
+**/private-data/
+**/financial-exports/
+**/private-exports/
+*.tmp
+*.temp
+*.swp
+*.swo
+Thumbs.db
+.DS_Store
+
+# Unreviewed local investigation records; preserve on disk, not in the initial Git history
+docs/development-history/
+docs/phase[0-7]*
+docs/phase8a[0-3]*
+docs/sql/
+docs/phase6-screenshots/
