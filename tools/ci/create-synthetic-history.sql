@@ -59,7 +59,7 @@ WITH Numbers AS
     SELECT * FROM (VALUES
       (1,N'US30_USD',14041),(2,N'SPX500_USD',14040),(3,N'NAS100_USD',14040),(4,N'AU200_AUD',14040),
       (5,N'EU50_EUR',14040),(6,N'CN50_USD',14040),(7,N'JP225_USD',14040),(8,N'UK100_GBP',14040)
-    ) AS v(DailyId,Instrument,RowCount)
+    ) AS v(DailyId,Instrument,ObservationCount)
 ), Generated AS
 (
     SELECT s.DailyId, s.Instrument, n.n,
@@ -67,7 +67,7 @@ WITH Numbers AS
            WHEN s.DailyId=1 THEN DATEADD(second,(n.n*137)%86400,
                DATEADD(day,(((n.n-12)%1072)+CASE WHEN ((n.n-12)%1072)>=368 THEN 1 ELSE 0 END),@base))
            ELSE DATEADD(second,(n.n*137)%86400,DATEADD(day,(n.n-1)%@days,@base)) END AS ObservedAt
-    FROM Specs s JOIN Numbers n ON n.n<=s.RowCount
+    FROM Specs s JOIN Numbers n ON n.n<=s.ObservationCount
 )
 INSERT INTO [synthetic_legacy].[AccountDisplays] ([AccountName],[CurrentDate],[TotalAmount],[DailyFinancialId])
 SELECT CONCAT(N'Synthetic account ',DailyId),ObservedAt,CONVERT(decimal(18,2),(n%201)-100),DailyId FROM Generated;
@@ -82,7 +82,7 @@ WITH Numbers AS
     SELECT * FROM (VALUES
       (N'Aave',8724),(N'Tether',4222),(N'Bit-Cash',12946),(N'Bitcoin',12946),(N'Polkadot',12946),
       (N'Ethereum',12946),(N'Chainlink',12946),(N'Litecoin',12946),(N'Solana',12946)
-    ) AS v(DisplayName,RowCount)
+    ) AS v(DisplayName,ObservationCount)
 ), Generated AS
 (
     SELECT s.DisplayName,n.n,
@@ -94,7 +94,7 @@ WITH Numbers AS
            WHEN s.DisplayName=N'Tether' THEN DATEADD(second,(n.n*97)%86400,DATEADD(day,(((n.n-6)%1072)+CASE WHEN ((n.n-6)%1072)>=624 THEN 1 ELSE 0 END),@base))
            WHEN s.DisplayName=N'Bitcoin' THEN DATEADD(second,(n.n*97)%86400,DATEADD(day,(((n.n-3)%1072)+CASE WHEN ((n.n-3)%1072)>=440 THEN 1 ELSE 0 END),@base))
            ELSE DATEADD(second,(n.n*97)%86400,DATEADD(day,(n.n-1)%@days,@base)) END AS ObservedAt
-    FROM Specs s JOIN Numbers n ON n.n<=s.RowCount
+    FROM Specs s JOIN Numbers n ON n.n<=s.ObservationCount
 )
 INSERT INTO [synthetic_legacy].[AccountDisplayCryptos] ([AccountName],[DisplayName],[CurrentDate],[TotalAmount])
 SELECT N'Synthetic Alpaca Paper',DisplayName,ObservedAt,CONVERT(decimal(18,2),(n%201)-100) FROM Generated;
