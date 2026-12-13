@@ -15,8 +15,8 @@ The GitHub repository API returned HTTP 200, `private=false`, and default branch
 ## Local Git and author identity
 
 - Branch: `main`.
-- Initial V2 history: seven existing commits, preserved unchanged.
-- Local working tree before this report was created: clean.
+- Seven pre-existing V2 commits were preserved unchanged; one new local checkpoint commit was added for this report.
+- The working tree was clean before the report was created and is clean after the report commit.
 - Remote: `origin` points to the owner-supplied GitHub repository.
 - Repository-local `user.name` and `user.email` are not set. Existing commits were authored using the global identity: **Antonio Lopes da Cruz**, with an email at `hotmail.com`. The full personal address is intentionally not reproduced in this report.
 - The email is stored in each commit object and would be visible to repository readers if the existing commits were pushed. Setting a noreply address now only affects future commits; it does not change existing commit metadata.
