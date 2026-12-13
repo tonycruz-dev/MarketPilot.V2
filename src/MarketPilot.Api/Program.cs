@@ -193,11 +193,17 @@ builder.Services.AddHttpClient("AlpacaMarketData", client => client.Timeout = Ti
 builder.Services.AddOptions<SnapshotCollectionOptions>()
     .Bind(builder.Configuration.GetSection("SnapshotCollection"))
     .Validate(options => SnapshotCollectionOptions.IsValidInterval(options.IntervalMinutes), "SnapshotCollection:IntervalMinutes must be exactly 60 for UTC hourly collection.")
-    .Validate(options => !options.Enabled || builder.Environment.IsDevelopment(), "Automated snapshot collection may only be enabled in Development.")
-    .Validate(options => !options.Enabled || SnapshotDestinationSafety.IsApprovedLocalDatabase(builder.Configuration.GetConnectionString("MarketPilotSnapshots"), builder.Configuration["Database:ApprovedLocalDatabase"], builder.Configuration["Database:ApprovedLocalDbInstance"]),
-        "ConnectionStrings:MarketPilotSnapshots must target the approved local development database.")
-    .Validate(options => !options.Enabled || SnapshotDestinationSafety.IsApprovedLocalDatabase(builder.Configuration.GetConnectionString("MarketPilot"), builder.Configuration["Database:ApprovedLocalDatabase"], builder.Configuration["Database:ApprovedLocalDbInstance"]),
-        "ConnectionStrings:MarketPilot must target the approved local development database.")
+    .Validate(options => !options.Enabled || SnapshotDestinationSafety.IsApprovedCollectionTarget(
+        builder.Environment.EnvironmentName,
+        builder.Configuration.GetConnectionString("MarketPilot"),
+        builder.Configuration.GetConnectionString("MarketPilotSnapshots"),
+        builder.Configuration.GetConnectionString("MarketPilotIdentity"),
+        options.ProductionEnablementConfirmed,
+        builder.Configuration["Database:ApprovedLocalDatabase"],
+        builder.Configuration["Database:ApprovedLocalDbInstance"],
+        builder.Configuration["Database:ApprovedProductionDataSource"],
+        builder.Configuration["Database:ApprovedProductionDatabase"]),
+        "Enabled collection requires all configured database connections to match the approved environment-specific destination; Production additionally requires explicit confirmation.")
     .ValidateOnStart();
 builder.Services.AddHostedService<SnapshotCollectionWorker>();
 
@@ -232,6 +238,8 @@ app.Use(async (context, next) =>
     if (bodyLimit is { IsReadOnly: false }) bodyLimit.MaxRequestBodySize = 1_048_576;
     await next();
 });
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseStatusCodePages(async statusContext =>
 {
     var httpContext = statusContext.HttpContext;
@@ -299,6 +307,27 @@ if (app.Environment.IsDevelopment())
 {
     app.MapSnapshotCollectionEndpoints();
 }
+
+// Serve the built React application from the same origin when Client/dist is copied
+// into wwwroot by the production publish script. Unknown API and health routes stay 404.
+app.MapFallback("/{**path}", (HttpContext context, IWebHostEnvironment environment) =>
+{
+    var path = context.Request.Path;
+    if (path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWithSegments("/health", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWithSegments("/openapi", StringComparison.OrdinalIgnoreCase))
+        return Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "The request could not be completed.");
+    if (!(HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method))
+        || !context.Request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase))
+        return Results.NotFound();
+
+    var indexPath = string.IsNullOrWhiteSpace(environment.WebRootPath)
+        ? null
+        : Path.Combine(environment.WebRootPath, "index.html");
+    return indexPath is not null && File.Exists(indexPath)
+        ? Results.File(indexPath, "text/html; charset=utf-8")
+        : Results.NotFound();
+}).AllowAnonymous();
 
 var apiV2 = app.NewVersionedApi("MarketPilot API").MapGroup("/api/v{version:apiVersion}");
 apiV2.MapGet("/status", (CancellationToken cancellationToken) =>

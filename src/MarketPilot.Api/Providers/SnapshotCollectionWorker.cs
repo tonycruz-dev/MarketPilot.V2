@@ -6,6 +6,7 @@ namespace MarketPilot.Api.Providers;
 public sealed class SnapshotCollectionOptions
 {
     public bool Enabled { get; set; }
+    public bool ProductionEnablementConfirmed { get; set; }
     public int IntervalMinutes { get; set; } = 60;
     public static bool IsValidInterval(int minutes) => minutes == 60;
 }
@@ -29,6 +30,40 @@ public static class SnapshotDestinationSafety
                 && string.IsNullOrEmpty(parsed.AttachDBFilename);
         }
         catch { return false; }
+    }
+
+    public static bool IsApprovedProductionDatabase(string? value, string? approvedDataSource, string? approvedDatabase)
+    {
+        if (string.IsNullOrWhiteSpace(value) || string.IsNullOrWhiteSpace(approvedDataSource)
+            || string.IsNullOrWhiteSpace(approvedDatabase)) return false;
+        try
+        {
+            var parsed = new SqlConnectionStringBuilder(value);
+            return string.Equals(parsed.DataSource.Trim(), approvedDataSource.Trim(), StringComparison.OrdinalIgnoreCase)
+                && string.Equals(parsed.InitialCatalog, approvedDatabase, StringComparison.OrdinalIgnoreCase)
+                && string.IsNullOrEmpty(parsed.AttachDBFilename)
+                && parsed.Encrypt
+                && !parsed.TrustServerCertificate
+                && !parsed.IntegratedSecurity;
+        }
+        catch { return false; }
+    }
+
+    public static bool IsApprovedCollectionTarget(string environment, string? legacyConnection,
+        string? snapshotConnection, string? identityConnection, bool productionEnablementConfirmed,
+        string? approvedLocalDatabase, string? approvedLocalDbInstance,
+        string? approvedProductionDataSource, string? approvedProductionDatabase)
+    {
+        if (environment.Equals("Development", StringComparison.OrdinalIgnoreCase))
+            return IsApprovedLocalDatabase(legacyConnection, approvedLocalDatabase, approvedLocalDbInstance)
+                && IsApprovedLocalDatabase(snapshotConnection, approvedLocalDatabase, approvedLocalDbInstance);
+
+        if (!environment.Equals("Production", StringComparison.OrdinalIgnoreCase) || !productionEnablementConfirmed)
+            return false;
+
+        return IsApprovedProductionDatabase(legacyConnection, approvedProductionDataSource, approvedProductionDatabase)
+            && IsApprovedProductionDatabase(snapshotConnection, approvedProductionDataSource, approvedProductionDatabase)
+            && IsApprovedProductionDatabase(identityConnection, approvedProductionDataSource, approvedProductionDatabase);
     }
 }
 

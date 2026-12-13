@@ -140,6 +140,28 @@ public sealed class FinancialSnapshotModelTests
     }
 
     [Fact]
+    public void ProductionCollectionRequiresExplicitApprovalAndAllThreeConnectionsOnEncryptedApprovedTarget()
+    {
+        const string target = "sql.example.invalid";
+        const string database = "MarketPilotProduction";
+        const string connection = "Server=sql.example.invalid;Database=MarketPilotProduction;User ID=runtime;Password=not-a-real-secret;Encrypt=True;TrustServerCertificate=False";
+
+        Assert.False(SnapshotDestinationSafety.IsApprovedCollectionTarget("Production", connection, connection, connection,
+            productionEnablementConfirmed: false, null, null, target, database));
+        Assert.True(SnapshotDestinationSafety.IsApprovedCollectionTarget("Production", connection, connection, connection,
+            productionEnablementConfirmed: true, null, null, target, database));
+        Assert.False(SnapshotDestinationSafety.IsApprovedCollectionTarget("Production", connection, connection,
+            connection.Replace(database, "OtherDatabase", StringComparison.Ordinal), productionEnablementConfirmed: true,
+            null, null, target, database));
+        Assert.False(SnapshotDestinationSafety.IsApprovedProductionDatabase(
+            connection.Replace("TrustServerCertificate=False", "TrustServerCertificate=True", StringComparison.Ordinal), target, database));
+        Assert.False(SnapshotDestinationSafety.IsApprovedProductionDatabase(
+            connection.Replace("Encrypt=True", "Encrypt=False", StringComparison.Ordinal), target, database));
+        Assert.False(SnapshotDestinationSafety.IsApprovedCollectionTarget("Staging", connection, connection, connection,
+            productionEnablementConfirmed: true, null, null, target, database));
+    }
+
+    [Fact]
     public void V2SnapshotModelContainsOnlyNewTablesAndEnforcesHourlyUniqueness()
     {
         using var db = CreateContext();
