@@ -125,16 +125,18 @@ public sealed class FinancialSnapshotModelTests
     }
 
     [Fact]
-    public void SnapshotWriterIsRestrictedToApprovedLocalDevelopmentDatabase()
+    public void DatabaseDestinationGuardAllowsEitherAuthModeOnlyForApprovedLocalDatabase()
     {
         Assert.True(SnapshotDestinationSafety.IsApprovedLocalDatabase(
             "Server=(localdb)\\projectModels;Database=MarketPilot_Development;Integrated Security=True;TrustServerCertificate=True", "MarketPilot_Development", "projectModels"));
+        Assert.True(SnapshotDestinationSafety.IsApprovedLocalDatabase(
+            "Server=(localdb)\\projectModels;Database=MarketPilot_Development;User ID=restricted_reader;Password=placeholder", "MarketPilot_Development", "projectModels"));
         Assert.False(SnapshotDestinationSafety.IsApprovedLocalDatabase(
             "Server=production.example;Database=MarketPilot_Development;Integrated Security=True", "MarketPilot_Development", "projectModels"));
         Assert.False(SnapshotDestinationSafety.IsApprovedLocalDatabase(
             "Server=(localdb)\\projectModels;Database=other;Integrated Security=True", "MarketPilot_Development", "projectModels"));
         Assert.False(SnapshotDestinationSafety.IsApprovedLocalDatabase(
-            "Server=(localdb)\\projectModels;Database=MarketPilot_Development;User ID=fixture;Password=placeholder", "MarketPilot_Development", "projectModels"));
+            "Server=(localdb)\\projectModels;Database=MarketPilot_Development;AttachDbFilename=C:\\private.mdf;Integrated Security=True", "MarketPilot_Development", "projectModels"));
     }
 
     [Fact]

@@ -12,6 +12,10 @@ public sealed class SnapshotCollectionOptions
 
 public static class SnapshotDestinationSafety
 {
+    // This is a destination guard, not an authentication-policy check. Either Windows
+    // authentication or a restricted SQL principal is acceptable when the destination
+    // is exactly the explicitly approved LocalDB database. Principal permissions are
+    // provisioned and verified separately; never require db_owner to satisfy this guard.
     public static bool IsApprovedLocalDatabase(string? value, string? approvedDatabase, string? approvedLocalDbInstance)
     {
         if (string.IsNullOrWhiteSpace(value) || string.IsNullOrWhiteSpace(approvedDatabase)
@@ -22,7 +26,6 @@ public static class SnapshotDestinationSafety
             var parsed = new SqlConnectionStringBuilder(value);
             return string.Equals(parsed.DataSource, $@"(localdb)\{approvedLocalDbInstance}", StringComparison.OrdinalIgnoreCase)
                 && string.Equals(parsed.InitialCatalog, approvedDatabase, StringComparison.OrdinalIgnoreCase)
-                && parsed.IntegratedSecurity
                 && string.IsNullOrEmpty(parsed.AttachDBFilename);
         }
         catch { return false; }
