@@ -194,9 +194,9 @@ builder.Services.AddOptions<SnapshotCollectionOptions>()
     .Bind(builder.Configuration.GetSection("SnapshotCollection"))
     .Validate(options => SnapshotCollectionOptions.IsValidInterval(options.IntervalMinutes), "SnapshotCollection:IntervalMinutes must be exactly 60 for UTC hourly collection.")
     .Validate(options => !options.Enabled || builder.Environment.IsDevelopment(), "Automated snapshot collection may only be enabled in Development.")
-    .Validate(options => !options.Enabled || SnapshotDestinationSafety.IsApprovedLocalDatabase(builder.Configuration.GetConnectionString("MarketPilotSnapshots")),
+    .Validate(options => !options.Enabled || SnapshotDestinationSafety.IsApprovedLocalDatabase(builder.Configuration.GetConnectionString("MarketPilotSnapshots"), builder.Configuration["Database:ApprovedLocalDatabase"], builder.Configuration["Database:ApprovedLocalDbInstance"]),
         "ConnectionStrings:MarketPilotSnapshots must target the approved local development database.")
-    .Validate(options => !options.Enabled || SnapshotDestinationSafety.IsApprovedLocalDatabase(builder.Configuration.GetConnectionString("MarketPilot")),
+    .Validate(options => !options.Enabled || SnapshotDestinationSafety.IsApprovedLocalDatabase(builder.Configuration.GetConnectionString("MarketPilot"), builder.Configuration["Database:ApprovedLocalDatabase"], builder.Configuration["Database:ApprovedLocalDbInstance"]),
         "ConnectionStrings:MarketPilot must target the approved local development database.")
     .ValidateOnStart();
 builder.Services.AddHostedService<SnapshotCollectionWorker>();

@@ -9,6 +9,22 @@ permissions:
   contents: read
 
 jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Scan history and source for secrets
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'
+
   build-and-test:
     runs-on: windows-2022
     timeout-minutes: 45
@@ -19,6 +35,10 @@ jobs:
       ConnectionStrings__MarketPilotIdentity: Server=(localdb)\projectModels;Database=MarketPilot_CI_Synthetic;Integrated Security=True;TrustServerCertificate=True
       ConnectionStrings__MarketPilotSnapshots: Server=(localdb)\projectModels;Database=MarketPilot_CI_Synthetic;Integrated Security=True;TrustServerCertificate=True
       Database__LegacySchema: synthetic_legacy
+      Database__ApprovedLocalDatabase: MarketPilot_CI_Synthetic
+      Database__ApprovedLocalDbInstance: projectModels
+      HistoryTest__Database: MarketPilot_CI_Synthetic
+      HistoryTest__LegacySchema: synthetic_legacy
       SnapshotCollection__Enabled: 'false'
       Copilot__Enabled: 'false'
       MarketData__Enabled: 'false'
@@ -64,6 +84,16 @@ jobs:
       - name: Restore .NET solution
         run: dotnet restore .\MarketPilot.V2.sln
 
+      - name: Check .NET dependencies for vulnerabilities
+        shell: pwsh
+        run: |
+          $audit = dotnet list .\MarketPilot.V2.sln package --vulnerable --include-transitive
+          if ($LASTEXITCODE -ne 0) { throw 'The .NET dependency audit could not complete.' }
+          $audit
+          if ($audit -match 'has the following vulnerable packages') {
+            throw 'The .NET dependency audit found vulnerable packages.'
+          }
+
       - name: Build .NET solution (Release)
         run: dotnet build .\MarketPilot.V2.sln --configuration Release --no-restore
 
@@ -73,6 +103,10 @@ jobs:
       - name: Install frontend dependencies
         working-directory: Client
         run: npm ci
+
+      - name: Check frontend dependencies for vulnerabilities
+        working-directory: Client
+        run: npm audit --audit-level=low
 
       - name: Run frontend tests
         working-directory: Client

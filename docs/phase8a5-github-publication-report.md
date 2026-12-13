@@ -1,96 +1,38 @@
-# Phase 8A.5 — GitHub Publication and Repository Verification
+# Phase 8A.5 — Open-Source Publication Preparation
 
 **Date:** 13 December 2026
+**Repository:** <https://github.com/tonycruz-dev/MarketPilot.V2>
+**Local branch:** `main`
 
-**Local project:** `C:\path\to\MarketPilot.V2`
+## Current checkpoint
 
-## Publication status: paused
+The owner approved MIT licensing for original MarketPilot V2 source, history rewriting with the exact GitHub-generated noreply address supplied privately, and generalizing local database identifiers. The approved changes are being prepared locally. The current GitHub repository is public and has no branch refs; the local `main` branch and existing `origin` are preserved. **No push or Git history rewrite has occurred yet.** The exact noreply address is not reproduced in project documentation or reports.
 
-The supplied repository exists, but unauthenticated GitHub metadata reports it is **public**, contrary to the required private visibility. The repository metadata also reports `master` as its default branch. The local `main` branch is preserved. The remote has no branch refs yet, and no V2 source has been pushed.
+The existing user-secrets store identifier is retained in the project because it resolves the owner's existing local credentials. It is a configuration locator, not a credential. Owner-specific database and schema names are now held only in ignored Development settings; tracked source and synthetic CI use generic values.
 
-The local remote is configured as `origin` with the supplied URL. No GitHub visibility or branch setting was changed. No push, force-push, or remote repository creation was performed. Publication is paused until the owner changes the existing repository to **Private** and confirms that setting. Because it is currently public, do not publish source to it.
+## Changes prepared
 
-The GitHub repository API returned HTTP 200, `private=false`, and default branch `master`. The public response verifies visibility; this is not an assumption based on a 404 or an unauthenticated browser view. `git ls-remote --heads origin` returned no refs.
+- Added the approved MIT `LICENSE`, `CONTRIBUTING.md`, and `THIRD-PARTY-NOTICES.md`; updated README, security, setup, database, and change-log documentation.
+- Added Gitleaks history scanning and NuGet/npm vulnerability checks to GitHub Actions; repository workflow permissions remain read-only and no deployment job was added.
+- Replaced hard-coded local database/schema names with generic configuration keys and a validated LocalDB target allowlist. Existing Development settings retain the owner's local target; CI uses an isolated synthetic database and schema.
+- Removed the unreferenced hero image (source/licence could not be established), unused starter logo/sprite assets, and replaced the browser favicon with a new original MarketPilot SVG mark.
+- Kept broker and Copilot credentials out of React configuration. The anonymous market overview continues to publish instrument metadata only; broker prices remain disabled pending redistribution permission.
 
-## Local Git and author identity
+## Verification so far
 
-- Branch: `main`.
-- Seven pre-existing V2 commits were preserved unchanged; no existing commit was rewritten.
-- The working tree was clean before the report was created and is clean after the report commit.
-- Remote: `origin` points to the owner-supplied GitHub repository.
-- Repository-local `user.name` and `user.email` are not set. Existing commits were authored using the global identity: **Antonio Lopes da Cruz**, with an email at `hotmail.com`. The full personal address is intentionally not reproduced in this report.
-- The email is stored in each commit object and would be visible to repository readers if the existing commits were pushed. Setting a noreply address now only affects future commits; it does not change existing commit metadata.
+- Gitleaks 8.30.1 found no secret matches in the earlier history/tree scan. A new complete history and source-tree scan is required after the approved rewrite.
+- .NET Release build passed; full suite passed 91/91.
+- React tests passed 25/25; production build passed with a Vite warning for one 553 kB minified chart-renderer chunk.
+- npm audit and the NuGet transitive audit reported no vulnerable packages. License metadata review found MIT, Apache-2.0, ISC, BSD-3-Clause, 0BSD, and MPL-2.0; the only npm `UNLICENSED` label is the app root marked `private`, while `Client/package.json` and the lockfile both declare MIT.
+- Workflow YAML parsed successfully and current relative documentation links resolve.
+- The API and frontend were not serving on ports 5196/5175 at the start. A local smoke-test process launch was rejected by the execution policy, so live HTTP/browser operation is not verified. No app process was stopped, started, or modified.
 
-To configure the GitHub-provided address for future commits without changing global settings, retrieve it from GitHub **Settings → Emails**, then run in the repository:
+## Remaining work before final publication review
 
-```powershell
-git config --local user.name "<preferred commit name>"
-git config --local user.email "<GitHub-provided noreply address>"
-git config --local --get user.name
-git config --local --get user.email
-```
+1. Make a restricted-ACL recovery bundle outside the repository.
+2. Rewrite all unpublished commits to replace personal author/committer email, scrub historic local paths/database identifiers, and remove the unverified asset paths. Preserve names, messages, dates, and commit ordering; keep `main`.
+3. Re-run Gitleaks over all rewritten refs and the current tree; verify author metadata, paths, synthetic fixtures, licences, and absence of private financial records.
+4. Re-run the complete .NET and React tests, Release builds, dependency audits, and local documentation checks; report the live application smoke-test limitation.
+5. Present a final pre-push review. The owner must then explicitly approve the first push. No push/force-push, production access, database writes, or Phase 8B work is authorized.
 
-For accounts created after 18 July 2017, GitHub documents a noreply form like `ID+USERNAME@users.noreply.github.com`; use the exact address shown in the owner's account settings. [GitHub: setting your commit email](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address), [GitHub noreply address reference](https://docs.github.com/en/account-and-profile/reference/email-addresses-reference).
-
-Removing the email from old commits would require rewriting commit history. That has **not** been done and requires explicit owner approval. The owner may instead explicitly accept that the existing author email will be visible to private repository readers.
-
-## Dedicated secret scan: not run
-
-Gitleaks and other dedicated secret-scanning CLIs are not installed in this environment. The earlier Phase 8A.4 pattern-based checks are not a substitute for this required publication scan. No clean-scan result is claimed; publication remains blocked until a dedicated scan covers both all existing Git history and the current tracked tree.
-
-Install Gitleaks from its [official releases page](https://github.com/gitleaks/gitleaks/releases/latest) and extract the Windows x64 archive. The official tool supports separate Git-history and directory scans and redacted output ([Gitleaks usage](https://github.com/gitleaks/gitleaks#usage)). Then run from the repository root:
-
-```powershell
-$gitleaks = "<path to extracted gitleaks.exe>"
-$historyReport = Join-Path $env:TEMP 'marketpilot-gitleaks-history.json'
-$treeArchive = Join-Path $env:TEMP 'marketpilot-v2-head.zip'
-$treeRoot = Join-Path $env:TEMP 'marketpilot-v2-head'
-$treeReport = Join-Path $env:TEMP 'marketpilot-gitleaks-tree.json'
-
-& $gitleaks version
-& $gitleaks git --log-opts="--all" --redact --report-format json --report-path $historyReport .
-if ($LASTEXITCODE -ne 0) { throw 'Gitleaks history scan found findings or failed; do not publish.' }
-
-git archive --format=zip --output $treeArchive HEAD
-Expand-Archive -LiteralPath $treeArchive -DestinationPath $treeRoot -Force
-& $gitleaks dir --redact --report-format json --report-path $treeReport $treeRoot
-if ($LASTEXITCODE -ne 0) { throw 'Gitleaks tracked-tree scan found findings or failed; do not publish.' }
-```
-
-These commands write reports only under the local temporary directory. Do not paste report contents or any detected value into chat. If the scan finds anything, report the finding count and affected paths/rule categories only, then stop for remediation. No credential rotation or history rewrite is authorized automatically.
-
-## Repository inventory
-
-The existing `main` history contains 168 tracked files before this Phase 8A.5 report was added:
-
-| Content | Tracked files |
-| --- | ---: |
-| React client (`Client/`) | 51 |
-| Backend source (`src/`) | 103 |
-| Unit and integration tests (`tests/`) | 17 |
-| Identity Provisioner | 2 |
-| Technical and portfolio documentation (`docs/`) | 20 |
-| Portfolio / LinkedIn materials | 3 (included in docs count) |
-| EF migration source files | 6 |
-| GitHub Actions workflows | 1 |
-| npm lockfile | 1 |
-
-The tracked tree contains the React client, backend projects, solution, tests, Identity Provisioner, EF migrations, README, technical docs, Mermaid diagrams, portfolio case study, LinkedIn drafts, CI workflow, sanitized configuration example, and frontend lockfile. Local phase-report archives, SQL transfer/rehearsal scripts, screenshots, Development appsettings, environment files, database files/backups, and local exports are not tracked. The actual root `.gitignore` exclusions were checked against the tracked file list.
-
-## CI and documentation verification
-
-The workflow `.github/workflows/ci.yml` exists and includes .NET restore/Release build/full tests, frontend install/tests/production build, and a synthetic LocalDB fixture. It has not been triggered because no source was pushed. The fixture was not executed in CI, so hosted LocalDB setup and the workflow result remain unverified. No tests were excluded in the workflow.
-
-The root README and local relative documentation links were checked during Phase 8A.4. GitHub rendering, GitHub-relative navigation, and Mermaid rendering cannot be verified until the repository is private and the reviewed branch is pushed. The portfolio case study and LinkedIn drafts are tracked but have not been published.
-
-## Required owner actions and remaining checks
-
-1. Change the existing GitHub repository visibility from **Public** to **Private** in its Settings, then confirm it is private. Do not push while it remains public.
-2. Install Gitleaks and complete the redacted history and tracked-tree scans. Pause and report finding counts/paths if either scan flags content.
-3. Review the existing commit author email exposure. If it must be removed, explicitly approve a proposed history rewrite; otherwise confirm acceptance of the address in the existing private-repository commits.
-4. Configure a repository-local GitHub noreply address for future commits using the exact value from account settings.
-5. After the remote is private, verify its default branch can be set to `main` without overwriting remote content. Remote currently has no branch refs.
-6. Provide explicit approval to push the existing `main` branch. No push has occurred.
-7. After push, run and review GitHub Actions; verify the LocalDB fixture, full .NET suite, React tests and production build. Verify README and Mermaid rendering on GitHub.
-
-Phase 8A.3 MFA enrollment, repeat sign-in, live GPT-6 Luna checks, Development authentication retirement approval, and production security requirements remain outstanding. Phase 8B has not started.
+The remote currently has no refs and reports `master` as its default branch. Resolve the default branch to `main` through GitHub settings only after final release approval. Phase 8A.3 MFA and live GPT-6 Luna owner checks remain outstanding. Phase 8B has not started.

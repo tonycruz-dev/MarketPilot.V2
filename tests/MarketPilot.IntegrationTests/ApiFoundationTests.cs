@@ -12,7 +12,7 @@ public sealed class ApiFoundationTests : IClassFixture<WebApplicationFactory<Pro
     {
         _client = factory.WithWebHostBuilder(builder =>
         {
-            builder.UseSetting("ConnectionStrings:MarketPilot", "Server=(localdb)\\projectModels;Database=MarketPilot_Development;Integrated Security=True;TrustServerCertificate=True;ApplicationIntent=ReadOnly");
+            builder.UseSetting("ConnectionStrings:MarketPilot", "Server=(localdb)\\projectModels;Database=MarketPilot_CI_Synthetic;Integrated Security=True;TrustServerCertificate=True;ApplicationIntent=ReadOnly");
             builder.UseSetting("SnapshotCollection:Enabled", "false");
         })
             .CreateClient();

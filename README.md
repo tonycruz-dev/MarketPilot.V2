@@ -103,3 +103,9 @@ Market data may be stale when providers or markets are unavailable. An empty ser
 - [Data Collection](docs/Data-Collection.md) · [Financial Metrics](docs/Financial-Metrics.md) · [Testing](docs/Testing.md)
 - [Deployment](docs/Deployment.md) · [Roadmap](docs/Roadmap.md) · [Portfolio Case Study](docs/Portfolio-Case-Study.md)
 - [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md) · [Portfolio material](docs/portfolio/)
+
+## Licence and third-party services
+
+Original MarketPilot V2 source is licensed under MIT; see [`LICENSE`](LICENSE). The MIT licence does not grant rights to broker services, licensed financial data, TradingView content, or GitHub Copilot usage. See [Third-Party Notices](THIRD-PARTY-NOTICES.md).
+
+The application uses demo and paper-trading integrations. Alpaca market data and OANDA licensed material must not be redistributed through a public deployment without applicable written permission. TradingView widget attribution must remain visible. The application is not production-ready. See [Security](SECURITY.md) and [Contributing](CONTRIBUTING.md).

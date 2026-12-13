@@ -3,13 +3,20 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
 
 namespace MarketPilot.IntegrationTests;
 
 public sealed class HistoryApiTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private const string Token = "test-only-phase2c-history-token";
-    private const string RecoveryDatabase = "MarketPilot_CI_Synthetic";
+    private static readonly IConfiguration TestSettings = new ConfigurationBuilder()
+        .SetBasePath(AppContext.BaseDirectory)
+        .AddJsonFile("appsettings.Development.json", optional: true)
+        .AddEnvironmentVariables()
+        .Build();
+    private static string HistoryDatabase => TestSettings["HistoryTest:Database"] ?? "MarketPilot_CI_Synthetic";
+    private static string HistorySchema => TestSettings["HistoryTest:LegacySchema"] ?? "synthetic_legacy";
     private readonly HttpClient _client;
     private readonly HttpClient _anonymous;
 
@@ -17,8 +24,9 @@ public sealed class HistoryApiTests : IClassFixture<WebApplicationFactory<Progra
     {
         var testFactory = factory.WithWebHostBuilder(builder =>
         {
-            builder.UseSetting("ConnectionStrings:MarketPilot", $"Server=(localdb)\\projectModels;Database={RecoveryDatabase};Integrated Security=True;TrustServerCertificate=True;ApplicationIntent=ReadOnly");
-            builder.UseSetting("Database:LegacySchema", "synthetic_legacy");
+            builder.UseSetting("ConnectionStrings:MarketPilot", $"Server=(localdb)\\projectModels;Database={HistoryDatabase};Integrated Security=True;TrustServerCertificate=True;ApplicationIntent=ReadOnly");
+            builder.UseSetting("Database:ApprovedLocalDatabase", HistoryDatabase);
+            builder.UseSetting("Database:LegacySchema", HistorySchema);
             builder.UseSetting("History:DevelopmentAccessToken", Token);
             builder.UseSetting("SnapshotCollection:Enabled", "false");
         });

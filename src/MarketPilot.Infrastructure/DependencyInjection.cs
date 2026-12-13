@@ -18,7 +18,7 @@ public static partial class DependencyInjection
             ?? throw new InvalidOperationException("ConnectionStrings:MarketPilot must be configured on the server.");
         var identityConnectionString = configuration.GetConnectionString("MarketPilotIdentity")
             ?? throw new InvalidOperationException("ConnectionStrings:MarketPilotIdentity must be configured separately from the legacy financial history connection.");
-        var legacySchema = configuration["Database:LegacySchema"] ?? "synthetic_legacy";
+        var legacySchema = configuration["Database:LegacySchema"] ?? "dbo";
         if (!SchemaNamePattern().IsMatch(legacySchema))
         {
             throw new InvalidOperationException("Database:LegacySchema must be a valid SQL identifier.");
@@ -56,5 +56,5 @@ public static partial class DependencyInjection
 
 public sealed class LegacyHistoryOptions
 {
-    public string Schema { get; set; } = "synthetic_legacy";
+    public string Schema { get; set; } = "dbo";
 }

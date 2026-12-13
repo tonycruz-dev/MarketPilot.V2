@@ -8,7 +8,7 @@
 | `MarketPilotIdentityDbContext` | ASP.NET Core Identity and security audit records in `dbo` | Application identity writes; use a restricted local/application Identity principal. |
 | `FinancialSnapshotDbContext` | V2 providers, accounts, instruments, collection runs, errors, account/position snapshots | Collection service writes through its own configured snapshot connection; the worker validates the approved Development LocalDB destination. |
 
-The Development database is a local restore named `MarketPilot_Development`; legacy tables are now mapped in `dbo`. Production legacy source schema was historically `synthetic_legacy`. This phase does not connect to production or change schemas.
+Development database connections, schema names, and the approved local database target are supplied through ignored Development settings, User Secrets, or environment variables and are not committed. Snapshot writes require Windows authentication and a configured LocalDB instance/database allowlist. CI uses an isolated synthetic LocalDB fixture. The application does not connect to production as part of its build or test workflow.
 
 ```mermaid
 erDiagram

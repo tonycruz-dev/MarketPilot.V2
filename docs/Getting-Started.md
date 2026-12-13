@@ -5,7 +5,7 @@
 - Windows development machine for the full LocalDB-backed integration suite.
 - .NET SDK version in `global.json` (11.0.101).
 - Node.js 22 and npm.
-- SQL Server LocalDB instance `projectModels` and the approved local Development database for live local history.
+- SQL Server LocalDB and a local Development database. The approved LocalDB instance and database name are selected through ignored Development settings or environment variables.
 - Optional provider credentials and GitHub Copilot credentials in the API project's .NET User Secrets. Do not put credentials in React configuration.
 
 ## Restore and run
@@ -17,7 +17,7 @@ dotnet restore .\MarketPilot.V2.sln
 .\tools\start-api.ps1
 ```
 
-The API project ID for .NET User Secrets is preserved as `marketpilot-v2-localhistory-20261209`. The Identity Provisioner uses the same ID. Development environment JSON and environment variables override User Secrets according to normal .NET configuration precedence; run from the project content root or specify its `--contentRoot` so Development settings load correctly.
+The API project uses its project-specific .NET User Secrets store; the Identity Provisioner is configured to use the same store. Development environment JSON and environment variables override User Secrets according to normal .NET configuration precedence; run from the project content root or specify its `--contentRoot` so Development settings load correctly.
 
 In a second PowerShell window:
 
@@ -32,6 +32,8 @@ Open `http://127.0.0.1:5175`. Vite forwards API calls to `http://127.0.0.1:5196`
 ## User Secrets
 
 Use Visual Studio Manage User Secrets on `src/MarketPilot.Api/MarketPilot.Api.csproj` or the `dotnet user-secrets` command with that project. Add only keys needed for local use. Key families include connection strings, `Account` (OANDA), `AccountCrypto` (Alpaca), `Copilot`, `Email`, and `DataProtection`. Never put actual values in this document, an appsettings file, `VITE_*`, terminal transcripts, or Git.
+
+For local snapshot collection and Identity provisioning, the ignored API `appsettings.Development.json` or environment variables must set `Database:ApprovedLocalDatabase` and `Database:ApprovedLocalDbInstance` to the intended local target. The API validates Windows-authenticated LocalDB connections against those values; the tracked defaults and examples are placeholders only.
 
 The Identity provisioner is invoked with the project path, for example:
 

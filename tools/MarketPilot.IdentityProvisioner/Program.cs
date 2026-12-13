@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using MarketPilot.Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -27,6 +28,8 @@ var configuration = new ConfigurationBuilder()
     .AddEnvironmentVariables()
     .Build();
 var connectionString = configuration.GetConnectionString("MarketPilotIdentity");
+var approvedLocalDatabase = configuration["Database:ApprovedLocalDatabase"];
+var approvedLocalDbInstance = configuration["Database:ApprovedLocalDbInstance"];
 if (string.IsNullOrWhiteSpace(connectionString))
 {
     Console.Error.WriteLine("Required local configuration key is missing: ConnectionStrings:MarketPilotIdentity.");
@@ -36,8 +39,10 @@ if (string.IsNullOrWhiteSpace(connectionString))
 Microsoft.Data.SqlClient.SqlConnectionStringBuilder sql;
 try { sql = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connectionString); }
 catch { Console.Error.WriteLine("The local connection configuration is invalid."); return 2; }
-if (!sql.DataSource.Contains("(localdb)\\projectModels", StringComparison.OrdinalIgnoreCase) ||
-    !string.Equals(sql.InitialCatalog, "MarketPilot_Development", StringComparison.OrdinalIgnoreCase) || !sql.IntegratedSecurity)
+if (string.IsNullOrWhiteSpace(approvedLocalDatabase) || string.IsNullOrWhiteSpace(approvedLocalDbInstance) ||
+    !Regex.IsMatch(approvedLocalDbInstance, "^[A-Za-z0-9_.-]{1,128}$", RegexOptions.CultureInvariant) ||
+    !string.Equals(sql.DataSource, $@"(localdb)\{approvedLocalDbInstance}", StringComparison.OrdinalIgnoreCase) ||
+    !string.Equals(sql.InitialCatalog, approvedLocalDatabase, StringComparison.OrdinalIgnoreCase) || !sql.IntegratedSecurity)
 {
     Console.Error.WriteLine("Provisioning is permitted only for the approved LocalDB development database.");
     return 2;

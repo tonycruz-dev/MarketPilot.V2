@@ -1,7 +1,7 @@
 # Phase 8A.4 — Project Organisation, GitHub and Professional Documentation
 
 **Date:** 12 December 2026  
-**Target:** `C:\path\to\MarketPilot.V2`  
+**Target:** `C:\path\to\MarketPilot.V2`
 **Scope:** Local Development project organization. No production access, deployment, broker action, or existing-database migration.
 
 ## Executive summary

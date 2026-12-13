@@ -128,11 +128,13 @@ public sealed class FinancialSnapshotModelTests
     public void SnapshotWriterIsRestrictedToApprovedLocalDevelopmentDatabase()
     {
         Assert.True(SnapshotDestinationSafety.IsApprovedLocalDatabase(
-            "Server=(localdb)\\projectModels;Database=MarketPilot_Development;Integrated Security=True;TrustServerCertificate=True"));
+            "Server=(localdb)\\projectModels;Database=MarketPilot_Development;Integrated Security=True;TrustServerCertificate=True", "MarketPilot_Development", "projectModels"));
         Assert.False(SnapshotDestinationSafety.IsApprovedLocalDatabase(
-            "Server=production.example;Database=MarketPilot_Development;Integrated Security=True"));
+            "Server=production.example;Database=MarketPilot_Development;Integrated Security=True", "MarketPilot_Development", "projectModels"));
         Assert.False(SnapshotDestinationSafety.IsApprovedLocalDatabase(
-            "Server=(localdb)\\projectModels;Database=other;Integrated Security=True"));
+            "Server=(localdb)\\projectModels;Database=other;Integrated Security=True", "MarketPilot_Development", "projectModels"));
+        Assert.False(SnapshotDestinationSafety.IsApprovedLocalDatabase(
+            "Server=(localdb)\\projectModels;Database=MarketPilot_Development;User ID=fixture;Password=placeholder", "MarketPilot_Development", "projectModels"));
     }
 
     [Fact]

@@ -12,14 +12,17 @@ public sealed class SnapshotCollectionOptions
 
 public static class SnapshotDestinationSafety
 {
-    public static bool IsApprovedLocalDatabase(string? value)
+    public static bool IsApprovedLocalDatabase(string? value, string? approvedDatabase, string? approvedLocalDbInstance)
     {
-        if (string.IsNullOrWhiteSpace(value)) return false;
+        if (string.IsNullOrWhiteSpace(value) || string.IsNullOrWhiteSpace(approvedDatabase)
+            || string.IsNullOrWhiteSpace(approvedLocalDbInstance)
+            || !System.Text.RegularExpressions.Regex.IsMatch(approvedLocalDbInstance, "^[A-Za-z0-9_.-]{1,128}$")) return false;
         try
         {
             var parsed = new SqlConnectionStringBuilder(value);
-            return string.Equals(parsed.DataSource, @"(localdb)\projectModels", StringComparison.OrdinalIgnoreCase)
-                && string.Equals(parsed.InitialCatalog, "MarketPilot_Development", StringComparison.OrdinalIgnoreCase)
+            return string.Equals(parsed.DataSource, $@"(localdb)\{approvedLocalDbInstance}", StringComparison.OrdinalIgnoreCase)
+                && string.Equals(parsed.InitialCatalog, approvedDatabase, StringComparison.OrdinalIgnoreCase)
+                && parsed.IntegratedSecurity
                 && string.IsNullOrEmpty(parsed.AttachDBFilename);
         }
         catch { return false; }

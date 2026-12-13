@@ -12,8 +12,8 @@ public sealed class PublicResearchAuthorizationTests
     {
         using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
-            builder.UseSetting("ConnectionStrings:MarketPilot", "Server=(localdb)\\projectModels;Database=MarketPilot_Development;Integrated Security=True;TrustServerCertificate=True;ApplicationIntent=ReadOnly");
-            builder.UseSetting("ConnectionStrings:MarketPilotIdentity", "Server=(localdb)\\projectModels;Database=MarketPilot_Development;Integrated Security=True;TrustServerCertificate=True");
+            builder.UseSetting("ConnectionStrings:MarketPilot", "Server=(localdb)\\projectModels;Database=MarketPilot_CI_Synthetic;Integrated Security=True;TrustServerCertificate=True;ApplicationIntent=ReadOnly");
+            builder.UseSetting("ConnectionStrings:MarketPilotIdentity", "Server=(localdb)\\projectModels;Database=MarketPilot_CI_Synthetic;Integrated Security=True;TrustServerCertificate=True");
             builder.UseSetting("SnapshotCollection:Enabled", "false");
         });
         using var client = factory.CreateClient();
