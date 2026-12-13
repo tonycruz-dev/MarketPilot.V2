@@ -97,6 +97,13 @@ jobs:
       - name: Build .NET solution (Release)
         run: dotnet build .\MarketPilot.V2.sln --configuration Release --no-restore
 
+      - name: Apply Identity schema to isolated synthetic CI database
+        shell: pwsh
+        run: |
+          dotnet tool install dotnet-ef --tool-path "$env:RUNNER_TEMP\dotnet-tools" --version 11.0.1
+          $env:PATH = "$env:RUNNER_TEMP\dotnet-tools;$env:PATH"
+          dotnet ef database update --no-build --project .\src\MarketPilot.Infrastructure\MarketPilot.Infrastructure.csproj --startup-project .\src\MarketPilot.Api\MarketPilot.Api.csproj --context MarketPilotIdentityDbContext
+
       - name: Run complete .NET test suite
         run: dotnet test --solution .\MarketPilot.V2.sln --configuration Release --no-build
 
