@@ -15,7 +15,7 @@ The GitHub repository API returned HTTP 200, `private=false`, and default branch
 ## Local Git and author identity
 
 - Branch: `main`.
-- Seven pre-existing V2 commits were preserved unchanged; one new local checkpoint commit was added for this report.
+- Seven pre-existing V2 commits were preserved unchanged; no existing commit was rewritten.
 - The working tree was clean before the report was created and is clean after the report commit.
 - Remote: `origin` points to the owner-supplied GitHub repository.
 - Repository-local `user.name` and `user.email` are not set. Existing commits were authored using the global identity: **Antonio Lopes da Cruz**, with an email at `hotmail.com`. The full personal address is intentionally not reproduced in this report.
