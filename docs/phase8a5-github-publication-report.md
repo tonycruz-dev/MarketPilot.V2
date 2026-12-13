@@ -24,7 +24,7 @@ Gitleaks 8.30.1 passed in the hosted CI run for the published history and curren
 
 ## CI and issue resolution
 
-The latest GitHub Actions run for commit `f28a1d3` completed successfully. Both `secret-scan` and `build-and-test` passed. The Windows job passed the synthetic LocalDB fixture, restore, NuGet vulnerability audit, Release .NET build, complete .NET test suite, npm audit, React tests, and frontend production build. No failing tests were excluded.
+The GitHub Actions run for commit `f28a1d3` passed; subsequent report-only commits also passed their hosted workflows. Both `secret-scan` and `build-and-test` passed. The Windows job passed the synthetic LocalDB fixture, restore, NuGet vulnerability audit, Release .NET build, complete .NET test suite, npm audit, React tests, and frontend production build. No failing tests were excluded.
 
 Two CI setup defects were corrected during verification:
 
