@@ -2,8 +2,8 @@
 
 **Date:** 13 December 2026  
 **Repository:** <https://github.com/tonycruz-dev/MarketPilot.V2>  
-**Branch:** `main`  
-**Visibility:** Public  
+**Branch:** `main`
+**Visibility:** Public
 **License:** MIT
 
 ## Publication result
