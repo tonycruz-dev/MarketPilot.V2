@@ -28,6 +28,7 @@ public sealed class HistoryApiTests : IClassFixture<WebApplicationFactory<Progra
             builder.UseSetting("Database:ApprovedLocalDatabase", HistoryDatabase);
             builder.UseSetting("Database:LegacySchema", HistorySchema);
             builder.UseSetting("History:DevelopmentAccessToken", Token);
+            builder.UseSetting("History:DevelopmentAccessTokenEnabled", "true");
             builder.UseSetting("SnapshotCollection:Enabled", "false");
         });
         _client = testFactory.CreateClient();
