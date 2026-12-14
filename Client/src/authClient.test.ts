@@ -1,8 +1,25 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { postPublicJson, sendAuthenticatedJson } from './api/client';
+import { postPublicJson, sendAuthenticatedJson, startAuthenticatorSetup } from './api/client';
 
 describe('cookie authentication client', () => {
   afterEach(() => vi.unstubAllGlobals());
+
+  it('starts authenticator setup through the authenticated anti-forgery POST endpoint', async () => {
+    const setupResponse = { sharedKey: 'test-only-placeholder', issuer: 'MarketPilot', account: 'admin@example.test' };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ requestToken: 'setup-csrf-token' }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(setupResponse), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(startAuthenticatorSetup()).resolves.toEqual(setupResponse);
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/v2/auth/csrf');
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/v2/auth/2fa/setup');
+    expect(fetchMock.mock.calls[1][1]).toMatchObject({ method: 'POST', credentials: 'include', body: '{}' });
+    expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get('Content-Type')).toBe('application/json');
+    expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get('X-CSRF-TOKEN')).toBe('setup-csrf-token');
+  });
 
   it('fetches an anti-forgery token and submits credentials only to the same backend session', async () => {
     const fetchMock = vi.fn()

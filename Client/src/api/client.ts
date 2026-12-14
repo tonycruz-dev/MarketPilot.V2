@@ -63,6 +63,12 @@ export async function sendAuthenticatedJson<T>(path: string, method: 'POST' | 'P
   return response.status === 204 ? undefined as T : await response.json() as T;
 }
 
+export type AuthenticatorSetupResponse = { sharedKey: string; issuer: string; account: string };
+
+export function startAuthenticatorSetup(): Promise<AuthenticatorSetupResponse> {
+  return sendAuthenticatedJson<AuthenticatorSetupResponse>('/api/v2/auth/2fa/setup', 'POST', {});
+}
+
 export async function getHistoryJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(apiUrl(path), {
     method: 'GET', credentials: 'include', signal,

@@ -1,6 +1,6 @@
 import { createContext, lazy, Suspense, useContext, useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { getHealth, getHistoryJson, getHistoryToken, postHistoryJson, sendAuthenticatedJson, setHistoryToken, type ManualCollectionResponse, type SnapshotCollectionHealth, type WorkspaceIdentity } from './api/client';
+import { getHealth, getHistoryJson, getHistoryToken, postHistoryJson, sendAuthenticatedJson, setHistoryToken, startAuthenticatorSetup, type ManualCollectionResponse, type SnapshotCollectionHealth, type WorkspaceIdentity } from './api/client';
 import { requiresWorkspaceAuthentication } from './publicRoutePolicy';
 
 const FinancialAnalyticsPages = lazy(() => import('./FinancialAnalyticsPages').then((module) => ({ default: module.FinancialAnalyticsPages })));
@@ -191,7 +191,7 @@ function AccountSecurityPanel({ identity }: { identity: WorkspaceIdentity | null
   if (identity?.temporaryDevelopmentAccess) return <section className="panel account-security-panel"><h2>Account security</h2><p>Manage your password and authenticator after permanent sign-in is available. The temporary local Development token has no account password or administrator privileges.</p></section>;
   const startSetup = async () => {
     setBusy(true); setError(''); setNotice('');
-    try { const result = await getHistoryJson<{ sharedKey: string }>('/api/v2/auth/2fa/setup'); setSharedKey(result.sharedKey); }
+    try { const result = await startAuthenticatorSetup(); setSharedKey(result.sharedKey); }
     catch (caught) { setError(caught instanceof Error ? caught.message : 'Authenticator setup could not start.'); }
     finally { setBusy(false); }
   };
